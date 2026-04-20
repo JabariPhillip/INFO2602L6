@@ -7,25 +7,34 @@ async function login(event) {
 
   let fields = form.elements;
 
-  let data = {
-    username: fields['username'].value,
-    password: fields['password'].value,
-  }
+  let formData = new URLSearchParams();
+  formData.append('username', fields['username'].value);
+  formData.append('password', fields['password'].value);
 
   form.reset();
 
-  let result = await sendRequest(`${server}/login`, 'POST', data);
- 
-  
-  if ("error" in result) {
-    toast("Login Failed: ");
-  } else {
-    toast("Logged Successful");
-    
-    window.localStorage.setItem('access_token', result.access_token);
-    window.location.href = 'app.html';
-  }
+  try {
+    let response = await fetch(`${server}/token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: formData
+    });
 
+    let result = await response.json();
+    console.log(result.access_token);
+
+    if ("error" in result || !response.ok) {
+      toast("Login Failed: " + (result.detail || "Unknown error"));
+    } else {
+      toast("Logged Successful");
+      window.localStorage.setItem('access_token', result.access_token);
+      window.location.href = 'app.html';
+    }
+  } catch (error) {
+    toast("Login Failed: " + error.message);
+  }
 }
 
 document.forms['loginForm'].addEventListener('submit', login);

@@ -24,4 +24,6 @@ async function signup(event){
   }
 }
 
+
+
 document.forms['signUpForm'].addEventListener('submit', signup);
